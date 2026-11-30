@@ -229,11 +229,27 @@ function buildWeb() {
   }
   fs.writeFileSync(path.join(out, "toc.json"), JSON.stringify(toc));
   fs.writeFileSync(path.join(out, "blocks.json"), JSON.stringify(blocks));
+  fs.writeFileSync(path.join(out, "solutions.json"), JSON.stringify(solutions()));
   for (const pdf of fs.readdirSync(path.join(root, "figures")).filter((n) => n.endsWith(".pdf"))) {
     const svg = path.join(out, "figures", pdf.replace(/\.pdf$/, ".svg"));
     if (!fs.existsSync(svg)) execFileSync("pdftocairo", ["-svg", path.join(root, "figures", pdf), svg]);
   }
   console.log(out, Object.keys(blocks).length, "blocks");
+}
+
+// Reference solutions and rubrics for the grader. Server-only: never ship to the browser.
+function solutions() {
+  const dir = path.join(root, "solutions");
+  const out = {};
+  if (!fs.existsSync(dir)) return out;
+  for (const name of fs.readdirSync(dir).filter((n) => n.endsWith(".md"))) {
+    const text = fs.readFileSync(path.join(dir, name), "utf8");
+    const re = /^:::: \{\.solution for="([^"]+)" status="(\w+)"\}\n([\s\S]*?)\n::: rubric\n([\s\S]*?)\n:::\n::::$/gm;
+    for (const m of text.matchAll(re)) {
+      out[m[1]] = { status: m[2], solution: m[3].trim(), rubric: m[4].trim() };
+    }
+  }
+  return out;
 }
 
 function renderMath(html, file) {
