@@ -254,9 +254,9 @@ function solutions() {
 
 function renderMath(html, file) {
   return html.replace(
-    /<span class="math (inline|display)">\\[([](.*?)\\[)\]]<\/span>/gs,
+    /<span\s+class="math (inline|display)">(?:\\[([])?(.*?)(?:\\[)\]])?<\/span>/gs,
     (_, mode, tex) => {
-      const src = tex.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
+      const src = tex.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
       try {
         return katex.renderToString(src, { displayMode: mode === "display", throwOnError: true, strict: "ignore" });
       } catch (e) {
