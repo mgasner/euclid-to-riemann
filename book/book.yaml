@@ -1,0 +1,26 @@
+title: From Euclid to Riemann
+subtitle: The Prime Numbers, the Zeta Function, and the Riemann Hypothesis
+date: November 2026
+front: [preface]
+parts:
+  - title: "Counting Primes"
+    intro: "Part I asks the question the whole book answers: how many primes are there up to $x$? Chapter 1 shows there are infinitely many and introduces the ideas that recur throughout, from unique factorization to primes in progressions and the patterns that fool us. Chapter 2 counts primes exactly, with sieves, and finds that exact counting cannot tell us how fast they grow. Chapter 3 presents Gauss's guess, $\\operatorname{li}(x)$, the data that made it convincing, and the precise statement of the Prime Number Theorem that Parts II–V will prove."
+    files: [ch01, ch02, ch03]
+  - title: "Series and Products"
+    intro: "Part II builds the first bridge between the integers and analysis. Chapter 4 makes infinite series rigorous, because every later argument rearranges, multiplies or differentiates them. Chapter 5 uses that rigor to prove Euler's product, which turns unique factorization into an identity between a sum over all integers and a product over primes, and from it Mertens' theorems on the density of primes. Chapter 6 asks how far elementary sieves can go, and finds a precise limit, the parity barrier, which explains why the Prime Number Theorem needs a different tool: complex analysis."
+    files: [ch04, ch05, ch06]
+  - title: "The Complex-Analysis Toolkit"
+    intro: "Why leave the real line? Because the information we need about primes is hidden in the behavior of $\\zeta(s)$ where its series does not converge, and only complex variables can reach it. Part III develops exactly the complex analysis the rest of the book uses, and no more. Chapter 7 defines holomorphic functions and shows that $\\zeta$ is one; Chapter 8 proves Cauchy's theorem and the residue calculus that will count zeros and extract primes; Chapter 9 explains how a function given by a series can be continued past the point where the series stops; and Chapter 10 develops the Gamma function, the factor that makes $\\zeta$ symmetric."
+    files: [ch07, ch08, ch09, ch10]
+  - title: "The Zeta Function"
+    intro: "With the toolkit in hand, Part IV returns to $\\zeta$ itself. Chapter 11 places it in the family of Dirichlet series and proves Perron's formula, the bridge from analytic properties back to counts of primes. Chapter 12 carries $\\zeta$ across the line $\\sigma=1$, locates its single pole, and computes its first values where the series diverges. The one fact the Prime Number Theorem needs from this part, that $\\zeta(s)-1/(s-1)$ is holomorphic on $\\sigma>0$, is proved in its first section."
+    files: [ch11, ch12]
+  - title: "The Prime Number Theorem"
+    intro: "Part V proves Gauss's guess. The proof needs exactly three ingredients, one per chapter: an elementary upper bound for the primes (Chapter 13, Chebyshev), the absence of zeros of $\\zeta$ on the line $\\sigma=1$ (Chapter 14, Hadamard, de la Vallée Poussin and Mertens), and a single contour integral that turns these analytic facts into the asymptotic $\\theta(x)\\sim x$ (Chapter 15, Newman). The part ends by saying clearly what the theorem leaves open: how large the error is."
+    files: [ch13, ch14, ch15]
+  - title: "The Riemann Hypothesis"
+    intro: "The size of the error in the Prime Number Theorem is controlled by the location of the zeros of $\\zeta$, and Part VI explains how. Chapters 16 and 17 prove Riemann's functional equation, which confines the interesting zeros to the critical strip. Chapter 18 states the Riemann Hypothesis and surveys the evidence. Chapters 19 and 20 show, through the explicit formula, exactly what the zeros say about the primes. Chapters 21 and 22 count the zeros, compute them, and use them to rebuild the primes, returning the book to the question it began with."
+    files: [ch16, ch17, ch18, ch19, ch20, ch21, ch22]
+  - title: "Appendices"
+    unnumbered: true
+    files: [appA, appB, appC, appD, appE, appF, appG, appH, appI, appJ, appK, appL]
