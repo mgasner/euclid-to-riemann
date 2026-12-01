@@ -1,0 +1,1032 @@
+@import "./radix-colors.css";
+
+/* Scrolls without drawing a scrollbar or reserving room for one; callers show overflow another way. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The parent selects label visibility; the control owns the matching geometry. */
+@layer utilities {
+  [data-slot="avatar"][data-size="custom"] [data-slot="avatar-fallback"] {
+    font-size: inherit;
+  }
+  /* Outrank the occupied-affix padding selectors as well as the base size utilities. */
+  [data-label-visibility="hidden"][data-label][data-label-visibility] {
+    width: max(0px, calc(var(--button-height) - var(--button-inset, 0px) * 2));
+    min-width: 0;
+    padding-inline: 0;
+  }
+  [data-label-visibility="hidden"] [data-slot="button-label"] {
+    display: none;
+  }
+}
+
+/* A theme is whatever `color-scheme` is in effect, which every token reads through
+   light-dark(). Because that resolves where a token is used rather than where it is
+   declared, setting a scheme anywhere re-themes that subtree entirely — no token is
+   left behind, and nothing has to be restated. `light dark` here means the document
+   follows the reader's system preference until `data-theme` overrides it. */
+:root {
+  color-scheme: light dark;
+
+  /* Blur stays black in both schemes: shadow is occlusion. The hairline ring and the
+     inset highlight invert, acting as rim light against a dark surface. */
+  --shadow-layer-color: light-dark(oklch(0 0 0 / 0.06), oklch(0 0 0 / 0.35));
+  --shadow-ring-color: light-dark(oklch(0 0 0 / 0.08), oklch(1 0 0 / 0.1));
+  --shadow-ring-strong-color: light-dark(oklch(0 0 0 / 0.16), oklch(1 0 0 / 0.2));
+  --shadow-inset-color: light-dark(oklch(0 0 0 / 0.05), oklch(1 0 0 / 0.06));
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+[data-theme-switching],
+[data-theme-switching] *,
+[data-theme-switching] *::before,
+[data-theme-switching] *::after {
+  transition: none !important;
+}
+
+/* Keep component typography stable when a legacy consumer supplies its own Tailwind type scale. */
+[data-slot="chat-ask-user"] {
+  --text-sm: 0.75rem;
+  --text-sm--line-height: 1rem;
+  --text-base: 0.8125rem;
+  --text-base--line-height: 1.25rem;
+}
+
+@property --transcript-scroll-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --transcript-scroll-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* Registered so the edge fades can transition in and out. */
+@property --overflow-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --overflow-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes transcript-scroll-fade-y {
+  0% {
+    --transcript-scroll-fade-top: 0px;
+  }
+  10%,
+  100% {
+    --transcript-scroll-fade-top: var(--transcript-fade-size);
+  }
+  0%,
+  90% {
+    --transcript-scroll-fade-bottom: var(--transcript-fade-size);
+  }
+  100% {
+    --transcript-scroll-fade-bottom: 0px;
+  }
+}
+
+/* CSS-module consumers are invisible to Tailwind utility scanning. */
+@theme static {
+  /* ANSI hues are terminal identities, independent of UI status meanings. */
+  --background-color-terminal: var(--radix-gray-2);
+  --text-color-terminal: var(--radix-gray-12);
+  --text-color-terminal-black: light-dark(var(--radix-gray-12), var(--radix-gray-3));
+  --text-color-terminal-red: var(--radix-red-11);
+  --text-color-terminal-green: var(--radix-green-11);
+  --text-color-terminal-yellow: var(--radix-amber-11);
+  --text-color-terminal-blue: var(--radix-blue-11);
+  --text-color-terminal-magenta: var(--radix-purple-11);
+  --text-color-terminal-cyan: var(--radix-teal-11);
+  --text-color-terminal-white: var(--radix-gray-11);
+  --text-color-terminal-bright-black: var(--radix-gray-11);
+  --text-color-terminal-bright-red: var(--text-color-terminal-red);
+  --text-color-terminal-bright-green: var(--text-color-terminal-green);
+  --text-color-terminal-bright-yellow: var(--text-color-terminal-yellow);
+  --text-color-terminal-bright-blue: var(--text-color-terminal-blue);
+  --text-color-terminal-bright-magenta: var(--text-color-terminal-magenta);
+  --text-color-terminal-bright-cyan: var(--text-color-terminal-cyan);
+  --text-color-terminal-bright-white: var(--radix-gray-12);
+
+  --background-color-layer-1: var(--radix-gray-1);
+  --background-color-tint: var(--radix-gray-a3);
+  --background-color-tint-subtle: var(--radix-gray-a2);
+  --border-color-neutral: var(--radix-gray-6);
+  --border-color-neutral-subtle: var(--radix-gray-4);
+  --font-mono: "JetBrains Mono Variable", monospace;
+  --font-sans: "Inter Variable", Inter, sans-serif;
+  --text-base: 0.8125rem;
+  --text-base--line-height: 1.25rem;
+  --text-color-accent: var(--radix-blue-11);
+  --text-color-accent-strong: var(--radix-blue-12);
+  --text-color-neutral: var(--radix-gray-12);
+  --text-color-neutral-strong: var(--radix-gray-12);
+  --text-color-neutral-subtle: var(--radix-gray-11);
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-md: 1rem;
+  --text-md--line-height: 1.5rem;
+  --text-sm: 0.75rem;
+  --text-sm--line-height: 1rem;
+}
+
+@utility scroll-gutter {
+  scrollbar-gutter: stable both-edges;
+}
+
+/* The query container is the frame outside the scrollport. Half its width difference from the
+   content's containing block is one native gutter. Only add padding the gutter hasn't supplied. */
+@utility scroll-inset {
+  padding-inline: max(0px, calc(var(--scroll-inset, --spacing(2)) - (100cqi - 100%) / 2));
+}
+
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color-neutral-strong) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 0.5rem;
+    height: 0.5rem;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: var(--border-color-neutral-strong);
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .shiki,
+  .shiki span {
+    color: light-dark(var(--shiki-light), var(--shiki-dark));
+  }
+
+  pre.shiki {
+    margin: 0;
+    background: transparent;
+  }
+}
+
+@theme {
+  --font-display: "Inter Variable", Inter, sans-serif;
+  --font-display--font-variation-settings: "opsz" 32;
+
+  --spacing-window-controls: 6rem;
+
+  --text-avatar-xxs: 0.5rem;
+  --text-avatar-xs: 0.625rem;
+  --text-document-thumbnail: 0.375rem;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 2rem;
+  --text-display: 2.75rem;
+  --text-display--line-height: 1;
+
+  --ease-in-quad: cubic-bezier(0.55, 0.085, 0.68, 0.53);
+  --ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --animate-grid-dot-fast: grid-dot-fast 0.8s ease-in-out infinite;
+  --animate-loader-ring: loader-ring 0.7s linear infinite;
+  /* Matches the platform caret's ~530 ms on/off blink, for carets drawn over a textarea. */
+  --animate-caret-blink: caret-blink 1.06s step-end infinite;
+  --animate-rise-in: rise-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-row-flash: row-flash 1.6s ease-out both;
+  --animate-rise-scale-in: rise-scale-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* Travel and shape run on separate properties because they want opposite timing: a shallow ease
+     keeps the thin bar from hopping between frames, and sine on scale/opacity lets the wrap happen
+     while it is invisible. Reduced motion keeps a pulse: this bar is the whole signal. */
+  --animate-command-progress:
+    command-progress-travel 800ms cubic-bezier(0.45, 0.25, 0.55, 0.75) infinite,
+    command-progress-shape 800ms cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  --animate-command-progress-rest: command-progress-rest 1.8s ease-in-out infinite;
+  /* Dictated words resolve out of a blur, one after another, so the transcript reads as arriving
+     rather than pasted. Opacity and filter only: words stay inline, so wrapping matches the
+     textarea underneath. Reduced motion keeps a single short fade, which still ends the reveal. */
+  --animate-dictation-word-in: dictation-word-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-dictation-word-fade: dictation-word-fade 160ms ease-out both;
+
+  /* Categorical chart colors: identities, not status meanings. */
+  --background-color-chart-1: var(--radix-blue-9);
+  --background-color-chart-2: var(--radix-amber-9);
+  --background-color-chart-3: var(--radix-purple-9);
+  --background-color-chart-4: var(--radix-orange-9);
+  --background-color-chart-5: var(--radix-green-9);
+  --background-color-chart-6: var(--radix-red-9);
+  --background-color-chart-other: var(--radix-gray-9);
+  --background-color-chart-teal: var(--radix-teal-9);
+  --background-color-chart-pink: var(--radix-pink-9);
+  --background-color-chart-indigo: var(--radix-indigo-9);
+
+  /* Layers and interaction */
+  --background-color-layer-0: var(--radix-gray-2);
+  --background-color-layer-2: light-dark(white, var(--radix-gray-3));
+  --background-color-tint-strong: var(--radix-gray-a4);
+  --background-color-tint-subtle-solid: var(--radix-gray-3);
+  --background-color-tint-solid: var(--radix-gray-4);
+  --background-color-tint-strong-solid: var(--radix-gray-5);
+
+  /* Text */
+  --text-color-neutral-weak: var(--radix-gray-9);
+
+  /* Borders, divides, and rings */
+  --border-color-neutral-strong: var(--radix-gray-7);
+  --divide-color-neutral: var(--border-color-neutral);
+  --divide-color-neutral-subtle: var(--border-color-neutral-subtle);
+  /* Rings sit one step above the border scale: borders rest, rings signal interaction. */
+  --ring-color-neutral-subtle: var(--radix-gray-6);
+  --ring-color-neutral: var(--radix-gray-7);
+  --ring-color-neutral-strong: var(--radix-gray-8);
+  --ring-offset-color-layer-1: var(--background-color-layer-1);
+
+  /* Neutral fills between the tint steps and primary. Hover and pressed states stay on tint. */
+  --background-color-neutral-subtle: var(--radix-gray-6);
+  --background-color-neutral: var(--radix-gray-7);
+  --background-color-neutral-strong: var(--radix-gray-8);
+
+  /* Primary and accent */
+  --background-color-primary: var(--radix-gray-12);
+  --background-color-primary-strong: light-dark(
+    color-mix(in oklch, var(--radix-gray-12) 65%, var(--radix-gray-11)),
+    var(--radix-gray-11)
+  );
+  --text-color-on-primary: var(--radix-gray-1);
+  --background-color-accent-subtle: var(--radix-blue-3);
+  --background-color-accent-subtle-hover: var(--radix-blue-4);
+  --background-color-accent-subtle-active: var(--radix-blue-5);
+  --background-color-accent: var(--radix-blue-9);
+  --background-color-accent-strong: var(--radix-blue-10);
+  --text-color-on-accent: white;
+  --border-color-accent: var(--radix-blue-7);
+  --border-color-accent-strong: var(--radix-blue-8);
+  --ring-color-accent-subtle: var(--radix-blue-7);
+  --ring-color-accent: var(--radix-blue-8);
+  --ring-color-accent-strong: var(--radix-blue-9);
+
+  /* Purple */
+  --background-color-purple-subtle: var(--radix-purple-3);
+  --background-color-purple-subtle-hover: var(--radix-purple-4);
+  --background-color-purple-subtle-active: var(--radix-purple-5);
+  --background-color-purple: var(--radix-purple-9);
+  --background-color-purple-strong: var(--radix-purple-10);
+  --text-color-purple: var(--radix-purple-11);
+  --text-color-purple-strong: var(--radix-purple-12);
+  --text-color-on-purple: white;
+  --border-color-purple: var(--radix-purple-7);
+  --border-color-purple-strong: var(--radix-purple-8);
+  --ring-color-purple-subtle: var(--radix-purple-7);
+  --ring-color-purple: var(--radix-purple-8);
+  --ring-color-purple-strong: var(--radix-purple-9);
+
+  /* Danger */
+  --background-color-danger-subtle: var(--radix-red-3);
+  --background-color-danger-subtle-hover: var(--radix-red-4);
+  --background-color-danger-subtle-active: var(--radix-red-5);
+  --background-color-danger: var(--radix-red-9);
+  --background-color-danger-strong: var(--radix-red-10);
+  --text-color-danger: var(--radix-red-11);
+  --text-color-danger-strong: var(--radix-red-12);
+  /* Red pulled toward secondary text: names a failure inside a quiet row without shouting. */
+  --text-color-danger-muted: color-mix(in oklch, var(--radix-red-11) 60%, var(--radix-gray-11));
+  --text-color-on-danger: white;
+  --border-color-danger: var(--radix-red-7);
+  --border-color-danger-strong: var(--radix-red-8);
+  --ring-color-danger-subtle: var(--radix-red-7);
+  --ring-color-danger: var(--radix-red-8);
+  --ring-color-danger-strong: var(--radix-red-9);
+
+  /* Success */
+  --background-color-success-subtle: var(--radix-green-3);
+  --background-color-success-subtle-hover: var(--radix-green-4);
+  --background-color-success-subtle-active: var(--radix-green-5);
+  --background-color-success: var(--radix-green-9);
+  --background-color-success-strong: var(--radix-green-10);
+  --text-color-success: var(--radix-green-11);
+  --text-color-success-strong: var(--radix-green-12);
+  --text-color-on-success: white;
+  --border-color-success: var(--radix-green-7);
+  --border-color-success-strong: var(--radix-green-8);
+  --ring-color-success-subtle: var(--radix-green-7);
+  --ring-color-success: var(--radix-green-8);
+  --ring-color-success-strong: var(--radix-green-9);
+
+  /* Warning */
+  --background-color-warn-subtle: var(--radix-amber-3);
+  --background-color-attention-subtle: var(--radix-orange-3);
+  --background-color-attention-subtle-hover: var(--radix-orange-4);
+  --background-color-attention-subtle-active: var(--radix-orange-5);
+  --background-color-attention: var(--radix-orange-9);
+  --background-color-attention-strong: var(--radix-orange-10);
+  --text-color-attention: var(--radix-orange-11);
+  --text-color-attention-strong: var(--radix-orange-12);
+  --text-color-on-attention: white;
+  --border-color-attention: var(--radix-orange-7);
+  --border-color-attention-strong: var(--radix-orange-8);
+  --ring-color-attention-subtle: var(--radix-orange-7);
+  --ring-color-attention: var(--radix-orange-8);
+  --ring-color-attention-strong: var(--radix-orange-9);
+  --background-color-warn-subtle-hover: var(--radix-amber-4);
+  --background-color-warn-subtle-active: var(--radix-amber-5);
+  --background-color-warn: var(--radix-amber-9);
+  --background-color-warn-strong: var(--radix-amber-10);
+  --text-color-warn: var(--radix-amber-11);
+  --text-color-warn-muted: color-mix(in oklch, var(--radix-amber-11) 55%, var(--radix-gray-11));
+  --text-color-warn-strong: var(--radix-amber-12);
+  --text-color-on-warn: #202020;
+  --border-color-warn: var(--radix-amber-7);
+  --border-color-warn-strong: var(--radix-amber-8);
+  --ring-color-warn-subtle: var(--radix-amber-7);
+  --ring-color-warn: var(--radix-amber-8);
+  --ring-color-warn-strong: var(--radix-amber-9);
+
+  /* Info */
+  --background-color-info-subtle: var(--radix-blue-3);
+  --background-color-info-subtle-hover: var(--radix-blue-4);
+  --background-color-info-subtle-active: var(--radix-blue-5);
+  --background-color-info: var(--radix-blue-9);
+  --background-color-info-strong: var(--radix-blue-10);
+  --text-color-info: var(--radix-blue-11);
+  --text-color-info-strong: var(--radix-blue-12);
+  --text-color-on-info: white;
+  --border-color-info: var(--radix-blue-7);
+  --border-color-info-strong: var(--radix-blue-8);
+  --ring-color-info-subtle: var(--radix-blue-7);
+  --ring-color-info: var(--radix-blue-8);
+  --ring-color-info-strong: var(--radix-blue-9);
+
+  /* Elicitation */
+  --background-color-elicitation-subtle: var(--radix-teal-3);
+  --background-color-elicitation-subtle-hover: var(--radix-teal-4);
+  --background-color-elicitation-subtle-active: var(--radix-teal-5);
+  --background-color-elicitation: var(--radix-teal-9);
+  --background-color-elicitation-strong: var(--radix-teal-10);
+  --text-color-elicitation: var(--radix-teal-11);
+  --text-color-elicitation-strong: var(--radix-teal-12);
+  --text-color-on-elicitation: white;
+  --border-color-elicitation: var(--radix-teal-7);
+  --border-color-elicitation-strong: var(--radix-teal-8);
+  --ring-color-elicitation-subtle: var(--radix-teal-7);
+  --ring-color-elicitation: var(--radix-teal-8);
+  --ring-color-elicitation-strong: var(--radix-teal-9);
+
+  /* Overlay */
+  --background-color-overlay: oklch(0 0 0 / 0.4);
+
+  /* Layered geometric shadow scale */
+  --shadow-2xs: 0 0.5px 1px var(--shadow-layer-color);
+  --shadow-xs: 0 1px 1px var(--shadow-layer-color), 0 0.5px 1px var(--shadow-layer-color);
+  --shadow-sm:
+    0 6px 6px var(--shadow-layer-color), 0 3px 3px var(--shadow-layer-color),
+    0 1px 1px var(--shadow-layer-color);
+  --shadow-md:
+    0 12px 12px var(--shadow-layer-color), 0 6px 6px var(--shadow-layer-color),
+    0 3px 3px var(--shadow-layer-color), 0 1px 1px var(--shadow-layer-color);
+  --shadow-lg:
+    0 24px 24px var(--shadow-layer-color), 0 12px 12px var(--shadow-layer-color),
+    0 6px 6px var(--shadow-layer-color), 0 3px 3px var(--shadow-layer-color),
+    0 1px 1px var(--shadow-layer-color);
+  --shadow-xl:
+    0 32px 32px var(--shadow-layer-color), 0 24px 24px var(--shadow-layer-color),
+    0 12px 12px var(--shadow-layer-color), 0 6px 6px var(--shadow-layer-color),
+    0 3px 3px var(--shadow-layer-color), 0 1px 1px var(--shadow-layer-color);
+  --shadow-2xl:
+    0 48px 48px var(--shadow-layer-color), 0 32px 32px var(--shadow-layer-color),
+    0 24px 24px var(--shadow-layer-color), 0 12px 12px var(--shadow-layer-color),
+    0 6px 6px var(--shadow-layer-color), 0 3px 3px var(--shadow-layer-color),
+    0 1px 1px var(--shadow-layer-color);
+  --inset-shadow-border: inset 0 0 0 1px var(--shadow-ring-color);
+  --inset-shadow-2xs: inset 0 1px 0 var(--shadow-inset-color);
+}
+
+@keyframes rise-in {
+  from {
+    filter: blur(6px);
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    filter: blur(0);
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes row-flash {
+  0%,
+  35% {
+    background-color: var(--background-color-accent-subtle);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes rise-scale-in {
+  from {
+    filter: blur(8px);
+    opacity: 0;
+    transform: translateY(20px) scale(0.94);
+  }
+  to {
+    filter: blur(0);
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise-in,
+  .animate-rise-scale-in {
+    animation: none;
+  }
+}
+
+@keyframes grid-dot-fast {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes command-progress-travel {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 200% 0;
+  }
+}
+
+@keyframes command-progress-shape {
+  from,
+  to {
+    opacity: 0;
+    scale: 0.7 1;
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
+  50% {
+    scale: 1 1;
+  }
+}
+
+@keyframes command-progress-rest {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes dictation-word-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+@keyframes dictation-word-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes loader-ring {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes loader-mark-petal {
+  from {
+    transform: var(--loader-mark-from);
+  }
+
+  to {
+    transform: var(--loader-mark-to);
+  }
+}
+
+@keyframes shimmer-text-viewport {
+  from {
+    translate: -93.483% 0;
+  }
+
+  to {
+    translate: 122.518% 0;
+  }
+}
+
+@keyframes shimmer-text-highlight {
+  from {
+    translate: 93.483% 0;
+  }
+
+  to {
+    translate: -122.518% 0;
+  }
+}
+
+@layer components {
+  .indent-logo {
+    mask-image: url("./indent-logo.svg");
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+  }
+
+  .loader-mark {
+    contain: layout paint;
+  }
+
+  .loader-mark-petal {
+    position: absolute;
+    width: 50%;
+    height: 50%;
+    border-radius: 50% 50% 0 50%;
+    animation: loader-mark-petal 700ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    background: currentcolor;
+    will-change: transform;
+  }
+
+  .loader-mark-petal:nth-child(1) {
+    --loader-mark-from: rotate(90deg);
+    --loader-mark-to: translateX(100%) rotate(180deg);
+    top: 0;
+    left: 0;
+  }
+
+  .loader-mark-petal:nth-child(2) {
+    --loader-mark-from: rotate(180deg);
+    --loader-mark-to: translateY(100%) rotate(270deg);
+    top: 0;
+    left: 50%;
+  }
+
+  .loader-mark-petal:nth-child(3) {
+    --loader-mark-from: rotate(270deg);
+    --loader-mark-to: translateX(-100%) rotate(360deg);
+    top: 50%;
+    left: 50%;
+  }
+
+  .loader-mark-petal:nth-child(4) {
+    --loader-mark-from: rotate(360deg);
+    --loader-mark-to: translateY(-100%) rotate(450deg);
+    top: 50%;
+    left: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .loader-mark-petal {
+      animation: none;
+      transform: var(--loader-mark-from);
+    }
+  }
+
+  .avatar-group {
+    --avatar-group-gap: 2px;
+    --avatar-group-overlap-base: 0.5rem;
+    display: flex;
+    align-items: center;
+    isolation: isolate;
+  }
+
+  .avatar-group[data-variant="compact"] {
+    --avatar-group-gap: 1px;
+    --avatar-group-overlap-base: 0.25rem;
+  }
+
+  /* Overlap is proportional to the avatar, so small stacks stay legible instead of
+     swallowing half of each icon. The scale is the size over the `md` base, and the
+     seam gap deliberately stays fixed: it reads as an outline rather than spacing.
+     A stack is assumed to use one size throughout. */
+  .avatar-group > [data-slot="avatar"] {
+    --avatar-group-size-scale: 1;
+    --avatar-group-overlap: calc(var(--avatar-group-overlap-base) * var(--avatar-group-size-scale));
+  }
+
+  .avatar-group > [data-slot="avatar"][data-size="xxs"],
+  .avatar-group > [data-slot="avatar"][data-size="xs"] {
+    --avatar-group-size-scale: 0.5;
+  }
+
+  .avatar-group > [data-slot="avatar"][data-size="sm"] {
+    --avatar-group-size-scale: 0.75;
+  }
+
+  .avatar-group > [data-slot="avatar"][data-size="lg"] {
+    --avatar-group-size-scale: 1.25;
+  }
+
+  .avatar-group > [data-slot="avatar"] + [data-slot="avatar"] {
+    margin-inline-start: calc(-1 * var(--avatar-group-overlap));
+  }
+
+  /* Each avatar subtracts the next one's silhouette, inflated by the seam gap, from
+     itself, so the seam is an actual hole that the containing surface shows through
+     rather than a painted border. The two outlines stay concentric, which keeps the
+     seam an even width the whole way around.
+
+     The silhouette is assembled as a union of four mask layers: a bar down the
+     leading straight edge, a bar covering everything past the corners, and the two
+     leading corner circles. Only the leading corners are needed, because the overlap
+     is always smaller than the next avatar, so its trailing corners fall outside this
+     box. A circle is the degenerate case where the corner radius is half the box:
+     both bars collapse to zero and the two corner circles converge into one.
+
+     The leading bar runs half a pixel past each corner centre. The circles are only
+     tangent to it, and their antialiasing feather stops coverage just short of the
+     bar's hard edge, which notches the seam at the join without that overlap. */
+  .avatar-group > [data-slot="avatar"]:has(+ [data-slot="avatar"]) {
+    --avatar-group-next-radius: 1rem;
+    --avatar-group-cutout-x: calc(
+      100% - var(--avatar-group-overlap) + var(--avatar-group-next-radius)
+    );
+    --avatar-group-cutout-align: 100%;
+    --avatar-group-cutout-radius: calc(var(--avatar-group-next-radius) + var(--avatar-group-gap));
+    --avatar-group-cutout-depth: calc(var(--avatar-group-overlap) + var(--avatar-group-gap));
+    --avatar-group-cutout-top: calc(var(--avatar-group-cutout-radius) - var(--avatar-group-gap));
+    mask-image:
+      linear-gradient(black 0 0), linear-gradient(black 0 0), linear-gradient(black 0 0),
+      radial-gradient(
+        circle var(--avatar-group-cutout-radius) at var(--avatar-group-cutout-x)
+          var(--avatar-group-cutout-top),
+        black calc(100% - 0.5px),
+        transparent 100%
+      ),
+      radial-gradient(
+        circle var(--avatar-group-cutout-radius) at var(--avatar-group-cutout-x)
+          calc(100% - var(--avatar-group-cutout-top)),
+        black calc(100% - 0.5px),
+        transparent 100%
+      );
+    mask-size:
+      100% 100%,
+      var(--avatar-group-cutout-depth)
+        max(0px, calc(100% - 2 * var(--avatar-group-cutout-top) + 1px)),
+      max(0px, calc(var(--avatar-group-cutout-depth) - var(--avatar-group-cutout-radius)))
+        calc(100% + 2 * var(--avatar-group-gap)),
+      100% 100%,
+      100% 100%;
+    mask-position:
+      0 0,
+      var(--avatar-group-cutout-align) calc(var(--avatar-group-cutout-top) - 0.5px),
+      var(--avatar-group-cutout-align) calc(-1 * var(--avatar-group-gap)),
+      0 0,
+      0 0;
+    mask-repeat: no-repeat;
+    mask-composite: subtract, add, add, add, add;
+  }
+
+  .avatar-group > [data-slot="avatar"]:has(+ [data-slot="avatar"][data-size="xxs"]),
+  .avatar-group > [data-slot="avatar"]:has(+ [data-slot="avatar"][data-size="xs"]) {
+    --avatar-group-next-radius: 0.5rem;
+  }
+
+  .avatar-group > [data-slot="avatar"]:has(+ [data-slot="avatar"][data-size="sm"]) {
+    --avatar-group-next-radius: 0.75rem;
+  }
+
+  .avatar-group > [data-slot="avatar"]:has(+ [data-slot="avatar"][data-size="lg"]) {
+    --avatar-group-next-radius: 1.25rem;
+  }
+
+  /* A custom size only exists as this avatar's own scale, which works because a stack
+     uses one size throughout. */
+  .avatar-group > [data-slot="avatar"]:has(+ [data-slot="avatar"][data-size="custom"]) {
+    --avatar-group-next-radius: calc(1rem * var(--avatar-group-size-scale));
+  }
+
+  /* These mirror the radii the square avatar itself renders with. */
+  .avatar-group > [data-slot="avatar"]:has(+ [data-slot="avatar"][data-shape="square"]) {
+    --avatar-group-next-radius: var(--radius-lg);
+  }
+
+  .avatar-group
+    > [data-slot="avatar"]:has(+ [data-slot="avatar"][data-shape="square"][data-size="xxs"]),
+  .avatar-group
+    > [data-slot="avatar"]:has(+ [data-slot="avatar"][data-shape="square"][data-size="xs"]) {
+    --avatar-group-next-radius: var(--radius-sm);
+  }
+
+  .avatar-group
+    > [data-slot="avatar"]:has(+ [data-slot="avatar"][data-shape="square"][data-size="lg"]) {
+    --avatar-group-next-radius: var(--radius-xl);
+  }
+
+  .avatar-group
+    > [data-slot="avatar"]:has(+ [data-slot="avatar"][data-shape="square"][data-size="custom"]) {
+    --avatar-group-next-radius: calc(0.5rem * var(--avatar-group-size-scale));
+  }
+
+  .avatar-group:dir(rtl) > [data-slot="avatar"]:has(+ [data-slot="avatar"]) {
+    --avatar-group-cutout-x: calc(var(--avatar-group-overlap) - var(--avatar-group-next-radius));
+    --avatar-group-cutout-align: 0%;
+  }
+
+  .transparency-grid {
+    background-image: repeating-conic-gradient(
+      var(--background-color-tint-strong) 0 25%,
+      var(--background-color-layer-0) 0 50%
+    );
+    background-size: 8px 8px;
+  }
+
+  /* The overlay sweeps past both edges of the text; clip it here so the sweep never adds scrollable
+     overflow to a scrolling ancestor. `clip` doesn't create a scroll container of its own. */
+  /* WebKit baselines a clipping inline-block at its bottom edge, which lifts the text. */
+  .shimmer-text {
+    position: relative;
+    display: inline-block;
+    overflow: clip;
+    vertical-align: top;
+  }
+
+  .shimmer-text-content {
+    color: inherit;
+  }
+
+  /* A feathered viewport moves over a counter-translated clone of the text, so the highlight stays
+     on the glyphs while both layers animate on the compositor. The clone is painted text rather than
+     a `mask-clip: text` mask: Chrome doesn't repaint that mask when the text changes but the box
+     doesn't, so a streaming label kept sweeping its first value over the new one.
+
+     The values keep the original 220%-wide gradient (stops at 50.235%, 68.68% and 85.414%, swept
+     from -92.727% to 5.455%), re-anchored to the viewport: (stop - 50.235%) * 2.2 for the mask
+     stops, (translate + 50.235%) * 2.2 for the sweep. */
+  .shimmer-text-overlay {
+    position: absolute;
+    inset: 0;
+    padding: inherit;
+    overflow: clip;
+    color: var(--shimmer-text-highlight, var(--text-color-neutral-strong));
+    contain: strict;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, white 40.579%, transparent 77.394%);
+    mask-image: linear-gradient(90deg, transparent, white 40.579%, transparent 77.394%);
+    translate: -93.483% 0;
+    animation: shimmer-text-viewport 2.4s linear infinite;
+    animation-delay: var(--shimmer-text-delay, 0s);
+    will-change: transform;
+  }
+
+  /* A block as wide as the text, so it ellipsizes at the same character as a truncated base layer
+     instead of painting the glyphs the "…" stands for. */
+  .shimmer-text-highlight {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    translate: 93.483% 0;
+    animation: shimmer-text-highlight 2.4s linear infinite;
+    animation-delay: var(--shimmer-text-delay, 0s);
+    will-change: transform;
+  }
+
+  .material-base {
+    border-radius: var(--radius-lg);
+    background-color: var(--background-color-layer-2);
+    box-shadow:
+      0 0 0 1px var(--material-edge, var(--shadow-ring-color)),
+      0 0 0 calc(1px + var(--material-halo-width, 0px)) var(--material-halo-color, transparent);
+  }
+
+  .material-small {
+    border-radius: var(--radius-lg);
+    background-color: var(--background-color-layer-2);
+    box-shadow:
+      0 0 0 1px var(--material-edge, var(--shadow-ring-color)),
+      0 0 0 calc(1px + var(--material-halo-width, 0px)) var(--material-halo-color, transparent),
+      var(--shadow-2xs);
+  }
+
+  .material-medium {
+    border-radius: var(--radius-xl);
+    background-color: var(--background-color-layer-2);
+    box-shadow:
+      0 0 0 1px var(--material-edge, var(--shadow-ring-color)),
+      0 0 0 calc(1px + var(--material-halo-width, 0px)) var(--material-halo-color, transparent),
+      var(--shadow-xs);
+  }
+
+  .material-large {
+    border-radius: var(--radius-xl);
+    background-color: var(--background-color-layer-2);
+    box-shadow:
+      0 0 0 1px var(--material-edge, var(--shadow-ring-color)),
+      0 0 0 calc(1px + var(--material-halo-width, 0px)) var(--material-halo-color, transparent),
+      var(--shadow-sm);
+  }
+
+  .material-tooltip {
+    border-radius: var(--radius-lg);
+    background-color: var(--background-color-layer-2);
+    box-shadow:
+      0 0 0 1px var(--material-edge, var(--shadow-ring-color)),
+      0 0 0 calc(1px + var(--material-halo-width, 0px)) var(--material-halo-color, transparent),
+      var(--shadow-md);
+  }
+
+  .material-menu {
+    border-radius: var(--radius-xl);
+    background-color: var(--background-color-layer-2);
+    box-shadow:
+      0 0 0 1px var(--material-edge, var(--shadow-ring-color)),
+      0 0 0 calc(1px + var(--material-halo-width, 0px)) var(--material-halo-color, transparent),
+      var(--shadow-lg);
+  }
+
+  .material-modal {
+    border-radius: var(--radius-xl);
+    background-color: var(--background-color-layer-2);
+    box-shadow:
+      0 0 0 1px var(--material-edge, var(--shadow-ring-color)),
+      0 0 0 calc(1px + var(--material-halo-width, 0px)) var(--material-halo-color, transparent),
+      var(--shadow-xl);
+  }
+
+  .material-fullscreen {
+    border-radius: var(--radius-2xl);
+    background-color: var(--background-color-layer-2);
+    box-shadow:
+      0 0 0 1px var(--material-edge, var(--shadow-ring-color)),
+      0 0 0 calc(1px + var(--material-halo-width, 0px)) var(--material-halo-color, transparent),
+      var(--shadow-2xl);
+  }
+
+  @supports (animation-timeline: scroll(self)) {
+    .transcript-scroll-fade-y {
+      --transcript-fade-size: 1rem;
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        black var(--transcript-scroll-fade-top),
+        black calc(100% - var(--transcript-scroll-fade-bottom)),
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        black var(--transcript-scroll-fade-top),
+        black calc(100% - var(--transcript-scroll-fade-bottom)),
+        transparent 100%
+      );
+      mask-repeat: no-repeat;
+      animation: transcript-scroll-fade-y linear both;
+      animation-timeline: scroll(self);
+    }
+  }
+}
+
+/*
+ * A horizontal scroller's edge fades, driven by data-overflow-start / data-overflow-end that the
+ * owner measures, so a row that fits never fades.
+ */
+.overflow-fade-x {
+  --overflow-fade-size: 1rem;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black var(--overflow-fade-start),
+    black calc(100% - var(--overflow-fade-end)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black var(--overflow-fade-start),
+    black calc(100% - var(--overflow-fade-end)),
+    transparent 100%
+  );
+  mask-repeat: no-repeat;
+  transition:
+    --overflow-fade-start 150ms ease-out,
+    --overflow-fade-end 150ms ease-out;
+
+  &[data-overflow-start] {
+    --overflow-fade-start: var(--overflow-fade-size);
+  }
+
+  &[data-overflow-end] {
+    --overflow-fade-end: var(--overflow-fade-size);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer-text-overlay {
+    display: none;
+  }
+}
+
+/*
+ * Mobile browsers zoom the page in when a field smaller than 16px takes focus, and do not zoom back
+ * out when it blurs. The interface scale stays at 13px everywhere; only devices that can trigger
+ * that zoom get the larger field text. Layers drawn over a field (chips, dictation, highlighted
+ * code) must match its size, or the caret drifts from the text.
+ */
+@media (pointer: coarse) {
+  [data-slot="input"],
+  [data-slot="textarea"],
+  [data-slot="combobox-input"],
+  [data-slot="combobox-popup-input"],
+  [data-slot="combobox-chips-input"],
+  [cmdk-input],
+  input,
+  textarea,
+  select,
+  [contenteditable]:not([contenteditable="false"]),
+  [data-slot="chip-layer"],
+  [data-slot="chat-composer-dictation-text"],
+  :has(> [data-slot="syntax-highlighted-code-input"]) {
+    font-size: 1rem;
+  }
+  /* Set on the whole editor so the line-number gutter keeps the same row pitch as the code. */
+  [data-editable]:has([data-slot="syntax-highlighted-code-input"]) {
+    line-height: var(--text-md--line-height);
+  }
+}
+
+@source ".";
+/* Electron drag hit testing is independent of DOM stacking. Keep the floating native-control
+   toolbar outside every underlying drag rectangle rather than relying on its z-index. */
+.desktop-drag-row,
+.desktop-drag-strip {
+  position: relative;
+}
+
+.desktop-drag-row::before,
+.desktop-drag-strip::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--page-layout-window-controls-overlap, 0px);
+  pointer-events: none;
+  -webkit-app-region: drag;
+}
+
+/* A titlebar-height drag area laid over the top of headerless page content, so the page can start
+   at the window's top edge without reserving an empty row. */
+.desktop-drag-strip::before {
+  bottom: auto;
+  height: calc(var(--spacing) * 10);
+}
+
+/* The lightbox toolbar floats over the titlebar, so it needs its own hole in the drag region. */
+[data-slot="lightbox-actions"] {
+  -webkit-app-region: no-drag;
+}
+
+/* A tablist that stretches across its header would leave nothing to drag, so only its tabs opt out.
+   Compact lists stay whole: binary lists toggle on clicks between their tabs. */
+.desktop-drag-row :is(button, a, input, select, textarea, [role="button"], [role="tab"]),
+.desktop-drag-row :is(button, a, input, select, textarea, [role="button"], [role="tab"]) *,
+.desktop-drag-strip :is(button, a, input, select, textarea, [role="button"], [role="tab"]),
+.desktop-drag-strip :is(button, a, input, select, textarea, [role="button"], [role="tab"]) * {
+  -webkit-app-region: no-drag;
+}
+
+.desktop-drag-row [role="tablist"]:not([data-label-mode="responsive"], [data-layout="fill"]),
+.desktop-drag-strip [role="tablist"]:not([data-label-mode="responsive"], [data-layout="fill"]) {
+  -webkit-app-region: no-drag;
+}
