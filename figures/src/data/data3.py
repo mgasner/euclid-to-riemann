@@ -1,3 +1,4 @@
+import os; os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.'))
 import json, math, numpy as np
 from mpmath import mp, zetazero
 mp.dps=12
