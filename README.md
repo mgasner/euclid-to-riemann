@@ -2,15 +2,16 @@
 
 *The Prime Numbers, the Zeta Function, and the Riemann Hypothesis.* Preface, 22 chapters in six parts, and Appendices A–L.
 
-`book/` is the master copy. The PDF and the website are both built from it. [FORMAT.md](FORMAT.md) describes the source format.
+The PDF and the website are both built from `book/`. [FORMAT.md](FORMAT.md) describes the source format.
 
 | Path | What it holds |
 | --- | --- |
 | `book/` | One Pandoc Markdown file per chapter, and `book.yaml` with the parts and their order. |
-| `figures/` | The print figures (vector PDF). The web build converts them to SVG. |
+| `figures/` | The print figures (vector PDF). The web build converts them to SVG. `figures/src/` has the data behind them and the scripts that draw them. |
+| `code/` | `zetakit.py`, the reference module of Appendix K, and `test.py`, which reproduces the test values of §K.2. |
+| `solutions/` | Reference solutions and grading rubrics for every exercise and project, used by the reader app's grader. |
+| `app/` | The reader web app (see its README). |
 | `build/` | `build.mjs` (PDF and web builds), `book.lua` (numbering, labels, cross-references, selections), and the LaTeX header and title page. |
-| `original/` | The November 2026 export from the Claude Doc, kept for reference: its PDF, LaTeX, Markdown, data, code and figure scripts. |
-| `tools/migrate/` | The scripts that converted `original/` into `book/`. |
 
 ## Building
 
@@ -27,12 +28,12 @@ pnpm web                                                    # out/web: JSON chap
 
 `--files` takes file ids (`preface`, `ch01`…`ch22`, `appA`…`appL`), ranges and comma lists. `--select` takes `all`, `exercises`, or a comma list of block ids.
 
-## The migration
+## Figures
 
-The Claude Doc exported inline mathematics as Unicode text and theorem structure as bold labels. `tools/migrate` split `original/markdown/book-assembled.md` by section, had Claude convert each section's markup (math to TeX, statements, proofs, exercises and projects to fenced divs), and checked every section with `verify.py`. That script compares the letters and digits of each section before and after, with labels and TeX rendered back to text. The only remaining differences are notation (`ĝ` → `\hat{g}`). Cross-references were then linked by `assemble.py`.
+`figures/src/figs.py` and `figs2.py` redraw the figures from `figures/src/data/` into `figures/`, and `data/data*.py` recompute that data with `code/zetakit.py`. They need Python with matplotlib, numpy and mpmath:
 
-Deliberate changes from the original:
+```sh
+uv run --with matplotlib --with numpy --with mpmath python3 figures/src/figs.py
+```
 
-- About 80 exponents that the export spelled out ("$x$ to the power $\rho$") are now superscripts ($x^{\rho}$).
-- The three over-wide displays that `fixwide.py` split at build time are split in the source with `aligned`.
-- Inline math that `mathify.py` mis-parsed (for example Exercise 3.1, "§$3.1 (x/\pi (x)$") is correct.
+Figures 22a and 22b have no script yet.

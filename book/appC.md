@@ -114,4 +114,4 @@ Compute $L(1, \chi_{2})$ for the real character mod 5 numerically, and compare w
 
 ## Notes {#sec-C.7}
 
-H. Davenport, *Multiplicative Number Theory*, Chapters 1–6 and 20–22, is the classic treatment, including Siegel's theorem and the Bombieri–Vinogradov theorem. The Landau-style proof of @thm-C.3 is in Apostol's *Introduction to Analytic Number Theory*, @sec-11.6, and in Serre's *A Course in Arithmetic*, Chapter VI.
+H. Davenport, *Multiplicative Number Theory*, Chapters 1–6 and 20–22, is the classic treatment, including Siegel's theorem and the Bombieri–Vinogradov theorem. The Landau-style proof of @thm-C.3 is in Apostol's *Introduction to Analytic Number Theory*, §11.6, and in Serre's *A Course in Arithmetic*, Chapter VI.

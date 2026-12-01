@@ -1,12 +1,13 @@
+import os; os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data'))
 import json, math, numpy as np
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from matplotlib.patches import Circle, Rectangle, Polygon
 plt.rcParams.update({'font.family':'DejaVu Serif','font.size':9.5})
 B='#1f5fbf'; O='#d9662a'; G='#8f8f8f'
-V='/home/claude/viz/'
+V=''
 d1=json.load(open(V+'d1.json')); d2=json.load(open(V+'d2.json')); d3=json.load(open(V+'d3.json'))
 def fin(fig,ax,name):
-    ax.spines[['top','right']].set_visible(False); fig.tight_layout(); fig.savefig(name); plt.close(fig)
+    ax.spines[['top','right']].set_visible(False); fig.tight_layout(); fig.savefig('../../'+name); plt.close(fig)
 # fig1 race
 r=sorted(d1['race']+d2['race_extra']); fig,ax=plt.subplots(figsize=(6.2,3))
 ax.plot([a for a,b in r],[b for a,b in r],color=B,lw=1); ax.axhline(0,color='k',lw=.6)
@@ -42,7 +43,7 @@ h=d2['hasse']; fig,ax=plt.subplots(figsize=(6.2,2.8))
 ax.scatter([a for a,b in h],[b for a,b in h],s=3,color=B); [ax.axhline(v,color=G,ls='--',lw=1) for v in (1,-1)]
 ax.set_ylim(-1.15,1.15); ax.set_xlabel('p'); ax.set_ylabel(r'$a(p)/2\sqrt{p}$'); fin(fig,ax,'fig18.pdf')
 # figH hist
-H=json.load(open('/tmp/hist.json'))['dens'][:13]; s=[0.2*k+0.1 for k in range(13)]
+H=json.load(open('hist.json'))['dens'][:13]; s=[0.2*k+0.1 for k in range(13)]
 xs=np.linspace(0,2.6,200); fig,ax=plt.subplots(figsize=(6.2,3))
 ax.bar(s,H,width=0.19,color=B,alpha=.35,label='zeros of ζ (heights 100–5000)')
 ax.plot(xs,32/math.pi**2*xs**2*np.exp(-4*xs**2/math.pi),color=B,lw=2,label='Wigner surmise (GUE)'); ax.plot(xs,np.exp(-xs),color=G,ls='--',label='Poisson')
@@ -71,7 +72,7 @@ th2=np.linspace(math.pi/2,math.pi-math.asin(h),30); ax.plot(np.cos(th2),np.sin(t
 th3=np.linspace(math.pi/2,3*math.pi/2,100); ax.plot(np.cos(th3),np.sin(th3),color=G,ls='--',lw=1)
 ax.axhline(0,color='k',lw=.5); ax.axvline(0,color='k',lw=.5); ax.plot(0,0,'ko',ms=3)
 ax.text(.72,.78,r'$C_+$',color=B); ax.text(-.2,.45,r'$C_-$',color=O,ha='right'); ax.text(-.9,-.75,r"$C_-'$",color=G); ax.text(.03,1.04,r'$iR$'); ax.text(-.2,-.08,r'$-\delta$',ha='right',fontsize=8)
-ax.set_aspect('equal'); ax.axis('off'); fig.tight_layout(); fig.savefig('fig15.pdf'); plt.close(fig)
+ax.set_aspect('equal'); ax.axis('off'); fig.tight_layout(); fig.savefig('../../fig15.pdf'); plt.close(fig)
 # fig9 disks
 fig,ax=plt.subplots(figsize=(5.6,3.8)); ds=[(0,0,1),(-.5,0,1.5),(.25,1.299,1.5),(1.75,1.299,1.5),(2.5,0,1.5)]
 for i,(a,b,r) in enumerate(ds): ax.add_patch(Circle((a,b),r,facecolor=B,alpha=.15 if i==0 else .05,edgecolor=B,lw=1.5 if i==0 else .8))

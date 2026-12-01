@@ -1,5 +1,6 @@
+import os; os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.'))
 import json, math, numpy as np, sys
-sys.path.insert(0,'/home/claude/kit')
+sys.path.insert(0,'../../../code')
 from zetakit import primes_upto, theta
 out={}
 # race exact point
@@ -28,7 +29,7 @@ for n in range(1,301):
     t+=(-1)**(n-1)*n**-s; path.append([round(t.real,4),round(t.imag,4)])
 out['etapath']=path
 # 6 S(T)
-zs=json.load(open('/tmp/zrs.json'))
+zs=json.load(open('zrs.json'))
 low=[14.134725,21.022040,25.010858,30.424876,32.935062,37.586178,40.918719,43.327073,48.005151,49.773832,52.970321,56.446248,59.347044,60.831779,65.112544,67.079811,69.546402,72.067158,75.704691,77.144840,79.337375,82.910381,84.735493,87.425275,88.809111,92.491899,94.651344,95.870634,98.831194]
 allz=low+zs
 S=[]

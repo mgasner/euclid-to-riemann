@@ -1,5 +1,6 @@
+import os; os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.'))
 import json, math, numpy as np, sys
-sys.path.insert(0,'/home/claude/kit')
+sys.path.insert(0,'../../../code')
 from zetakit import primes_upto, mobius_upto, Z
 out={}
 # 1 prime race to 30000
