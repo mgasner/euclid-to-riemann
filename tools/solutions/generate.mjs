@@ -49,15 +49,15 @@ async function draft(file, chapter, b) {
       const msg = await client.messages
         .stream({
           model: "claude-opus-5-5",
-          max_tokens: 32000,
+          max_tokens: 64000,
           thinking: { type: "adaptive" },
-          output_config: { effort: "high" },
+          output_config: { effort: process.env.EFFORT ?? "high" },
           system,
           messages: [{
             role: "user",
             content: [
               { type: "text", text: `The chapter, in full:\n\n<chapter>\n${chapter}\n</chapter>`, cache_control: { type: "ephemeral" } },
-              { type: "text", text: `${what}:\n\n<exercise>\n${b.source}\n</exercise>` },
+              { type: "text", text: `${what}:\n\n<exercise>\n${b.source}\n</exercise>${process.env.EXTRA ? `\n\n${process.env.EXTRA}` : ""}` },
             ],
           }],
         })
@@ -65,7 +65,7 @@ async function draft(file, chapter, b) {
       const text = msg.content.filter((c) => c.type === "text").map((c) => c.text).join("");
       const sol = text.match(/<solution>\n?([\s\S]*?)\n?<\/solution>/)?.[1].trim();
       const rub = text.match(/<rubric>\n?([\s\S]*?)\n?<\/rubric>/)?.[1].trim();
-      if (!sol || !rub) throw new Error("missing solution or rubric");
+      if (!sol || !rub) throw new Error(`missing solution or rubric (${msg.stop_reason})`);
       return `:::: {.solution for="${b.id}" status="draft"}\n${sol}\n\n::: rubric\n${rub}\n:::\n::::`;
     } catch (e) {
       console.error("fail", b.id, attempt, e.message);
@@ -73,6 +73,14 @@ async function draft(file, chapter, b) {
       await new Promise((r) => setTimeout(r, 5000 * attempt));
     }
   }
+}
+
+function save(file) {
+  const { have, out } = results[file];
+  const text = fs.readFileSync(path.join(root, "book", `${file}.md`), "utf8");
+  const ordered = blocks(text).map((b) => have.get(b.id) ?? out.get(b.id)).filter(Boolean);
+  fs.mkdirSync(path.join(root, "solutions"), { recursive: true });
+  fs.writeFileSync(path.join(root, "solutions", `${file}.md`), `---\nfile: ${file}\n---\n\n${ordered.join("\n\n")}\n`);
 }
 
 const N = Number(process.env.CONCURRENCY ?? 12);
@@ -86,7 +94,10 @@ for (const file of files) {
     if (have.has(b.id)) continue;
     jobs.push(async () => {
       const d = await draft(file, text, b);
-      if (d) results[file].out.set(b.id, d);
+      if (d) {
+        results[file].out.set(b.id, d);
+        save(file);
+      }
       console.log(d ? "done" : "gave up", b.id);
     });
   }
@@ -94,13 +105,4 @@ for (const file of files) {
 // One chapter at a time keeps its cached prefix warm.
 const queue = [...jobs];
 await Promise.all(Array.from({ length: N }, async () => { while (queue.length) await queue.shift()(); }));
-
-fs.mkdirSync(path.join(root, "solutions"), { recursive: true });
-for (const file of files) {
-  const { have, out } = results[file];
-  if (!out.size) continue;
-  const text = fs.readFileSync(path.join(root, "book", `${file}.md`), "utf8");
-  const ordered = blocks(text).map((b) => have.get(b.id) ?? out.get(b.id)).filter(Boolean);
-  fs.writeFileSync(path.join(root, "solutions", `${file}.md`), `---\nfile: ${file}\n---\n\n${ordered.join("\n\n")}\n`);
-}
 console.log("jobs", jobs.length);
