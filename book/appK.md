@@ -135,4 +135,4 @@ For high-precision work, the mpmath library (`pip install mpmath`) provides `zet
 
 ## Notes {#sec-K.4}
 
-The function `prime_pi` is a version of an algorithm sometimes called the Lucy Hedgehog method, a simplification of Legendre's recursion $\varphi(x, a)$ of @sec-2.3 that tracks only the values $\lfloor x/n \rfloor$. For serious computation see R. Crandall and C. Pomerance, *Prime Numbers: A Computational Perspective*, @ch-3, and for $\zeta$, the mpmath documentation and the references of @sec-22.8.
+The function `prime_pi` is a version of an algorithm sometimes called the Lucy Hedgehog method, a simplification of Legendre's recursion $\varphi(x, a)$ of @sec-2.3 that tracks only the values $\lfloor x/n \rfloor$. For serious computation see R. Crandall and C. Pomerance, *Prime Numbers: A Computational Perspective*, Chapter 3, and for $\zeta$, the mpmath documentation and the references of @sec-22.8.
