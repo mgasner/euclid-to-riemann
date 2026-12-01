@@ -1,0 +1,17 @@
+{
+  "name": "euclid-to-riemann",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pdf": "node build/build.mjs pdf",
+    "web": "node build/build.mjs web"
+  },
+  "dependencies": {
+    "katex": "^0.16.22",
+    "yaml": "^2.8.0"
+  },
+  "packageManager": "pnpm@10.34.9",
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.15.0"
+  }
+}
